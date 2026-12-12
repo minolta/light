@@ -93,39 +93,39 @@ unsigned long Light::getDetectDelayMs() const
 
 void Light::update()
 {
-  bool person = isPersonDetected();
-  int lightLv = readLightLevel();
-  unsigned long now = millis();
+  bool person = isPersonDetected(); // ตรวจจับการเคลื่อนไหว
+  int lightLv = readLightLevel();   // อ่านระดับแสงปัจจุบัน
+  unsigned long now = millis();     // เวลาปัจจุบัน (ms)
 
+  // เงื่อนไขที่ต้องการเปิดไฟ: พบคน และระดับแสงต่ำกว่าเกณฑ์ที่กำหนด
   bool triggerCondition = person && (lightLv < _threshold);
 
   if (triggerCondition)
   {
-    _lastDetectTime = now; // อัปเดตเวลาล่าสุดที่เจอคนในที่แสงน้อย
-
+    // เริ่มจับเวลาหน่วงเมื่อเพิ่งเข้าเงื่อนไขในรอบใหม่
     if (!_detecting)
     {
       _detectStartTime = now;
       _detecting = true;
     }
 
-    // ครบเวลาที่กำหนดให้คนอยู่ใกล้ก่อนเปิดไฟหรือยัง
+    // ครบเวลาหน่วงที่กำหนดให้คนอยู่ใกล้ต่อเนื่องก่อนเปิดไฟหรือยัง
     if (now - _detectStartTime >= _detectDelayMs)
     {
-      if (!_ledOn)
-      {
-        digitalWrite(_pinLed, HIGH);
-        _ledOn = true;
-      }
+      _lastDetectTime = now; // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
+
+      digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
+      _ledOn = true;
+      _detecting = false; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
     }
   }
   else
   {
-    // หากสัญญาณขาดช่วงก่อนเปิดไฟ ให้เริ่มนับเวลาหน่วงใหม่ตั้งแต่ต้น
+    // หากสัญญาณขาดช่วง ให้รีเซ็ตสถานะการหน่วงก่อนเปิดไฟ
     _detecting = false;
   }
 
-  // ตรวจสอบว่าหมดเวลาค้างหลังเปิดไฟหรือยัง
+  // หากไฟเปิดอยู่และเวลาผ่านไปครบ _holdMs นับจากจุดที่เริ่มนับเวลาเปิดล่าสุด ให้ปิดไฟ
   if (_ledOn && (now - _lastDetectTime >= _holdMs))
   {
     digitalWrite(_pinLed, LOW);
