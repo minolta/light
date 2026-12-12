@@ -1,0 +1,69 @@
+#pragma once
+
+#include <cstdint>
+
+#ifdef ARDUINO
+#include <Arduino.h>
+#endif
+
+class Light {
+public:
+ // สร้างอ็อบเจกต์ Light และกำหนดค่าพิน เกณฑ์แสง และตัวจับเวลาเริ่มต้น
+  Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
+        unsigned long holdMs, uint8_t pinLight = A0,
+        unsigned long detectDelayMs = 0);
+
+  // ตั้งค่าพินเริ่มต้นและปิดไฟก่อนเริ่มทำงาน
+  void begin();
+
+  // อ่านค่าระดับแสงปัจจุบันจากพินอะนาล็อก
+  int readLightLevel();
+
+  // ตรวจสอบว่าเซ็นเซอร์ PIR ตรวจจับคนได้หรือไม่
+  bool isPersonDetected();
+
+  // อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา และสถานะไฟในแต่ละรอบลูป
+  void update();
+
+  // Setter สำหรับเปลี่ยนค่าระหว่างทำงาน
+  // เปลี่ยนระยะเวลาเปิดไฟค้างหลังตรวจพบคนล่าสุด (หน่วยมิลลิวินาที)
+  void setHoldTime(unsigned long holdMs);
+
+  // เปลี่ยนค่าเกณฑ์ระดับแสงที่ยอมให้เปิดไฟได้
+  void setLightThreshold(int lightThreshold);
+
+  // เปลี่ยนพินอะนาล็อกที่ใช้อ่านค่าระดับแสง
+  void setLightPin(uint8_t pinLight);
+
+  // เปลี่ยนเวลาหน่วงก่อนเปิดไฟ (หน่วยมิลลิวินาที)
+  void setDetectDelayMs(unsigned long delayMs);
+
+  // เปลี่ยนเวลาหน่วงก่อนเปิดไฟ (หน่วยวินาที)
+  void setDetectDelaySec(float delaySec);
+
+  // Getter อ่านค่าปัจจุบัน
+  // คืนค่าระยะเวลาเปิดไฟค้างปัจจุบัน (หน่วยมิลลิวินาที)
+  unsigned long getHoldTime() const;
+
+  // คืนค่าเกณฑ์ระดับแสงปัจจุบัน
+  int getLightThreshold() const;
+
+  // คืนค่าพินอะนาล็อกที่ใช้อ่านค่าระดับแสงปัจจุบัน
+  uint8_t getLightPin() const;
+
+  // คืนค่าเวลาหน่วงก่อนเปิดไฟปัจจุบัน (หน่วยมิลลิวินาที)
+  unsigned long getDetectDelayMs() const;
+
+private:
+  uint8_t _pinPir;
+  uint8_t _pinLed;
+  uint8_t _pinLight;
+  int _threshold;
+  unsigned long _holdMs;
+  unsigned long _detectDelayMs;
+
+  unsigned long _detectStartTime = 0;
+  unsigned long _lastDetectTime = 0;
+  bool _detecting = false;
+  bool _ledOn = false;
+};

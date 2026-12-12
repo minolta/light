@@ -1,0 +1,7 @@
+{
+    "name": "LightControl",
+    "version": "1.0.0",
+    "description": "Non-blocking ESP8266 RIP controller for using millis() without reducing remaining time on shorter re-trigger.",
+    "frameworks": "arduino",
+    "platforms": "espressif8266"
+  }
