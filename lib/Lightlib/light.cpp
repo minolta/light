@@ -91,43 +91,46 @@ unsigned long Light::getDetectDelayMs() const
   return _detectDelayMs;
 }
 
-void Light::update()
-{
-  bool person = isPersonDetected(); // ตรวจจับการเคลื่อนไหว
-  int lightLv = readLightLevel();   // อ่านระดับแสงปัจจุบัน
-  unsigned long now = millis();     // เวลาปัจจุบัน (ms)
+int Light::getCachedLightLevel() const {
+  return _cachedLightLv;
+}
+
+// อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา และสถานะไฟในแต่ละรอบของ loop()
+void Light::update() {
+  bool person = isPersonDetected();      // ตรวจจับการเคลื่อนไหว
+  unsigned long now = millis();          // เวลาปัจจุบัน (ms)
+
+  // อ่านค่าพินอะนาล็อกเฉพาะเมื่อครบระยะเว้น (ทุก 100 ms) เพื่อลดการเรียก analogRead ถี่เกินไป
+  if (_lastLightRead == 0 || (now - _lastLightRead >= 100)) {
+    _cachedLightLv = readLightLevel();
+    _lastLightRead = now;
+  }
 
   // เงื่อนไขที่ต้องการเปิดไฟ: พบคน และระดับแสงต่ำกว่าเกณฑ์ที่กำหนด
-  bool triggerCondition = person && (lightLv < _threshold);
+  bool triggerCondition = person && (_cachedLightLv < _threshold);
 
-  if (triggerCondition)
-  {
+  if (triggerCondition) {
     // เริ่มจับเวลาหน่วงเมื่อเพิ่งเข้าเงื่อนไขในรอบใหม่
-    if (!_detecting)
-    {
+    if (!_detecting) {
       _detectStartTime = now;
       _detecting = true;
     }
 
     // ครบเวลาหน่วงที่กำหนดให้คนอยู่ใกล้ต่อเนื่องก่อนเปิดไฟหรือยัง
-    if (now - _detectStartTime >= _detectDelayMs)
-    {
+    if (now - _detectStartTime >= _detectDelayMs) {
       _lastDetectTime = now; // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
 
       digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
       _ledOn = true;
-      _detecting = false; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
+      _detecting = false;    // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
     }
-  }
-  else
-  {
+  } else {
     // หากสัญญาณขาดช่วง ให้รีเซ็ตสถานะการหน่วงก่อนเปิดไฟ
     _detecting = false;
   }
 
   // หากไฟเปิดอยู่และเวลาผ่านไปครบ _holdMs นับจากจุดที่เริ่มนับเวลาเปิดล่าสุด ให้ปิดไฟ
-  if (_ledOn && (now - _lastDetectTime >= _holdMs))
-  {
+  if (_ledOn && (now - _lastDetectTime >= _holdMs)) {
     digitalWrite(_pinLed, LOW);
     _ledOn = false;
   }
