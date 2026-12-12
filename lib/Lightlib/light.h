@@ -32,7 +32,7 @@ public:
 
   // เปลี่ยนค่าเกณฑ์ระดับแสงที่ยอมให้เปิดไฟได้
   void setLightThreshold(int lightThreshold);
-
+  void setLedpin(int ledpin);
   // เปลี่ยนพินอะนาล็อกที่ใช้อ่านค่าระดับแสง
   void setLightPin(uint8_t pinLight);
 
