@@ -128,7 +128,7 @@ void Light::update()
     _ledOn = true;
     _detecting = true; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
 
-    Serial.printf("set port %d time: %d",_pinLed,_holdMs);
+    Serial.printf("set port %d time: %d\n",_pinLed,_holdMs);
   }
   else
   {
