@@ -53,7 +53,8 @@ public:
 
   // คืนค่าพินอะนาล็อกที่ใช้อ่านค่าระดับแสงปัจจุบัน
   uint8_t getLightPin() const;
-
+  void setPIRpin(int p);
+  int getPIRpin();
   // คืนค่าเวลาหน่วงก่อนเปิดไฟปัจจุบัน (หน่วยมิลลิวินาที)
   unsigned long getDetectDelayMs() const;
 
@@ -69,5 +70,5 @@ private:
   unsigned long _lastDetectTime = 0;  // เวลา (ms) ล่าสุดที่ตรวจพบคนในที่แสงน้อย
   bool _detecting = false;            // สถานะว่ากำลังนับเวลาหน่วงก่อนเปิดไฟอยู่หรือไม่
   bool _ledOn = false;                // สถานะปัจจุบันของไฟว่าเปิดอยู่หรือไม่
-  unsigned long _lastLightRead =0;
+  unsigned long _lastLightRead = 0;
 };
