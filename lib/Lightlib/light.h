@@ -6,9 +6,10 @@
 #include <Arduino.h>
 #endif
 
-class Light {
+class Light
+{
 public:
- // สร้างอ็อบเจกต์ Light และกำหนดค่าพิน เกณฑ์แสง และตัวจับเวลาเริ่มต้น
+  // สร้างอ็อบเจกต์ Light และกำหนดค่าพิน เกณฑ์แสง และตัวจับเวลาเริ่มต้น
   Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
         unsigned long holdMs, uint8_t pinLight = A0,
         unsigned long detectDelayMs = 0);
@@ -55,15 +56,15 @@ public:
   unsigned long getDetectDelayMs() const;
 
 private:
-  uint8_t _pinPir;
-  uint8_t _pinLed;
-  uint8_t _pinLight;
-  int _threshold;
-  unsigned long _holdMs;
-  unsigned long _detectDelayMs;
+  uint8_t _pinPir;              // พินดิจิทัลของเซ็นเซอร์ตรวจจับการเคลื่อนไหว (PIR)
+  uint8_t _pinLed;              // พินเอาต์พุตสำหรับสั่งเปิด/ปิดไฟหรือ LED
+  uint8_t _pinLight;            // พินอะนาล็อกสำหรับอ่านค่าระดับแสง (ค่าเริ่มต้น A0)
+  int _threshold;               // เกณฑ์ระดับแสง (ต่ำกว่าค่านี้ถือว่าแสงน้อย)
+  unsigned long _holdMs;        // ระยะเวลาเปิดไฟค้างหลังตรวจพบคนล่าสุด (มิลลิวินาที)
+  unsigned long _detectDelayMs; // เวลาหน่วงที่ต้องตรวจพบคนต่อเนื่องก่อนเปิดไฟ (มิลลิวินาที)
 
-  unsigned long _detectStartTime = 0;
-  unsigned long _lastDetectTime = 0;
-  bool _detecting = false;
-  bool _ledOn = false;
+  unsigned long _detectStartTime = 0; // เวลา (ms) ที่เริ่มเข้าเงื่อนไขในรอบการหน่วงปัจจุบัน
+  unsigned long _lastDetectTime = 0;  // เวลา (ms) ล่าสุดที่ตรวจพบคนในที่แสงน้อย
+  bool _detecting = false;            // สถานะว่ากำลังนับเวลาหน่วงก่อนเปิดไฟอยู่หรือไม่
+  bool _ledOn = false;                // สถานะปัจจุบันของไฟว่าเปิดอยู่หรือไม่
 };
