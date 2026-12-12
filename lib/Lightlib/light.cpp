@@ -118,26 +118,26 @@ void Light::update()
   }
 
   // เงื่อนไขที่ต้องการเปิดไฟ: พบคน และระดับแสงต่ำกว่าเกณฑ์ที่กำหนด
-  bool triggerCondition = person && (_cachedLightLv < _threshold);
+  bool triggerCondition = person && (_cachedLightLv <= _threshold);
 
   if (triggerCondition)
   {
-    // เริ่มจับเวลาหน่วงเมื่อเพิ่งเข้าเงื่อนไขในรอบใหม่
-    if (!_detecting)
-    {
-      _detectStartTime = now;
-      _detecting = true;
-    }
+    // // เริ่มจับเวลาหน่วงเมื่อเพิ่งเข้าเงื่อนไขในรอบใหม่
+    // if (!_detecting)
+    // {
+    //   _detectStartTime = now;
+    //   _detecting = true;
+    // }
 
-    // ครบเวลาหน่วงที่กำหนดให้คนอยู่ใกล้ต่อเนื่องก่อนเปิดไฟหรือยัง
-    if (now - _detectStartTime >= _detectDelayMs)
-    {
-      _lastDetectTime = now; // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
+    // // ครบเวลาหน่วงที่กำหนดให้คนอยู่ใกล้ต่อเนื่องก่อนเปิดไฟหรือยัง
+    // if (now - _detectStartTime >= _detectDelayMs)
+    // {
+    _lastDetectTime = now; // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
 
-      digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
-      _ledOn = true;
-      _detecting = false; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
-    }
+    digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
+    _ledOn = true;
+    _detecting = false; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
+    // }
   }
   else
   {
