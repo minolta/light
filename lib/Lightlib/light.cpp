@@ -126,7 +126,9 @@ void Light::update()
     _lastDetectTime = now;       // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
     digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
     _ledOn = true;
-    _detecting = false; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
+    _detecting = true; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
+
+    Serial.printf("set port %d time: %d",_pinLed,_holdMs);
   }
   else
   {
