@@ -11,6 +11,9 @@ Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
   _pinLight = pinLight;
   _detectDelayMs = detectDelayMs;
 }
+Light::Light()
+{
+}
 void Light::setLedpin(int p)
 {
   _pinLed = p;

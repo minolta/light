@@ -14,6 +14,7 @@ public:
         unsigned long holdMs, uint8_t pinLight = A0,
         unsigned long detectDelayMs = 0);
 
+  Light();
   // ตั้งค่าพินเริ่มต้นและปิดไฟก่อนเริ่มทำงาน
   void begin();
 
