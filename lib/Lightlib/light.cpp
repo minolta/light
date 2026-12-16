@@ -2,7 +2,7 @@
 
 Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
              unsigned long holdMs, uint8_t pinLight,
-             unsigned long detectDelayMs)
+             unsigned long detectDelayMs, bool autoOpen)
 {
   _pinPir = pinPir;
   _pinLed = pinLed;
@@ -10,22 +10,28 @@ Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
   _holdMs = holdMs;
   _pinLight = pinLight;
   _detectDelayMs = detectDelayMs;
+  _autoOpen = autoOpen;
 }
+
 Light::Light()
 {
 }
+
 void Light::setLedpin(int p)
 {
   _pinLed = p;
 }
+
 void Light::setPIRpin(int p)
 {
   _pinPir = p;
 }
+
 int Light::getPIRpin()
 {
   return _pinPir;
 }
+
 void Light::begin()
 {
   pinMode(_pinPir, INPUT);
@@ -43,6 +49,16 @@ int Light::readLightLevel()
 bool Light::isPersonDetected()
 {
   return digitalRead(_pinPir) == HIGH;
+}
+
+void Light::setAutoOpen(bool enabled)
+{
+  _autoOpen = enabled;
+}
+
+bool Light::isAutoOpen() const
+{
+  return _autoOpen;
 }
 
 void Light::setHoldTime(unsigned long holdMs)
@@ -117,16 +133,16 @@ void Light::update()
     _lastLightRead = now;
   }
 
-  // เงื่อนไขที่ต้องการเปิดไฟ: พบคน และระดับแสงต่ำกว่าเกณฑ์ที่กำหนด
-  bool triggerCondition = person && (_cachedLightLv <= _threshold);
+  bool isLowLight = (_cachedLightLv <= _threshold);
+  bool autoOpenTrigger = _autoOpen && isLowLight;
+  bool pirTrigger = person && isLowLight;
 
-  if (triggerCondition)
+  if (autoOpenTrigger || pirTrigger)
   {
-
-    _lastDetectTime = now;       // เริ่มนับเวลาเปิดค้าง (_holdMs) ใหม่จากจังหวะนี้
-    digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้โดยไม่สั่งปิดก่อน
+    _lastDetectTime = now;       // อัปเดตเวลาล่าสุดเพื่อคงสถานะเปิดไฟไว้
+    digitalWrite(_pinLed, HIGH); // เปิดหรือคงสถานะเปิด LED ไว้
     _ledOn = true;
-    _detecting = true; // จบรอบการหน่วง รอเริ่มนับรอบใหม่เมื่อสัญญาณขาดช่วง
+    _detecting = pirTrigger;
   }
   else
   {
