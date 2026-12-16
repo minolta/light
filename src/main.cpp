@@ -1,13 +1,15 @@
 #include <Arduino.h>
+#include "light.h"
 
+Light light;
 
+void setup()
+{
 
-void setup() {
-
-
+    light.setLightThreshold(500);
+    light.setAutoOpen(true);
 }
 
-void loop() {
-
+void loop()
+{
 }
-
