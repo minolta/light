@@ -2,7 +2,8 @@
 
 Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
              unsigned long holdMs, uint8_t pinLight,
-             unsigned long detectDelayMs, bool autoOpen)
+             unsigned long detectDelayMs, bool autoOpen,
+             int autoOpenThreshold)
 {
   _pinPir = pinPir;
   _pinLed = pinLed;
@@ -11,6 +12,8 @@ Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
   _pinLight = pinLight;
   _detectDelayMs = detectDelayMs;
   _autoOpen = autoOpen;
+  // หากไม่ระบุ autoOpenThreshold (ค่าเป็น -1) ให้เริ่มต้นเท่ากับ lightThreshold แต่แยกตัวแปรอิสระหลังสร้าง
+  _autoOpenThreshold = (autoOpenThreshold >= 0) ? autoOpenThreshold : lightThreshold;
 }
 
 Light::Light()
@@ -59,6 +62,16 @@ void Light::setAutoOpen(bool enabled)
 bool Light::isAutoOpen() const
 {
   return _autoOpen;
+}
+
+void Light::setAutoOpenThreshold(int threshold)
+{
+  _autoOpenThreshold = threshold;
+}
+
+int Light::getAutoOpenThreshold() const
+{
+  return _autoOpenThreshold;
 }
 
 void Light::setHoldTime(unsigned long holdMs)
@@ -133,9 +146,11 @@ void Light::update()
     _lastLightRead = now;
   }
 
-  bool isLowLight = (_cachedLightLv <= _threshold);
-  bool autoOpenTrigger = _autoOpen && isLowLight;
-  bool pirTrigger = person && isLowLight;
+  bool pirLowLight = (_cachedLightLv <= _threshold);
+  bool autoLowLight = (_cachedLightLv <= _autoOpenThreshold);
+
+  bool autoOpenTrigger = _autoOpen && autoLowLight;
+  bool pirTrigger = person && pirLowLight;
 
   if (autoOpenTrigger || pirTrigger)
   {
