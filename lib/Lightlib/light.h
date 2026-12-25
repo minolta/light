@@ -9,14 +9,16 @@
 class Light
 {
 public:
-  // สร้างอ็อบเจกต์ Light และกำหนดค่าพิน เกณฑ์แสง และตัวจับเวลาเริ่มต้น
+  static constexpr uint8_t NO_PIN = 0xFF;
+
+  // สร้างอ็อบเจกต์ Light และกำหนดค่าพิน เกณฑ์แสง ตัวจับเวลา และพินสถานะเริ่มต้น
   Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
         unsigned long holdMs, uint8_t pinLight = A0,
         unsigned long detectDelayMs = 0, bool autoOpen = false,
-        int autoOpenThreshold = -1);
+        int autoOpenThreshold = -1, uint8_t pinStatus = D3);
 
   Light();
-  // ตั้งค่าพินเริ่มต้นและปิดไฟก่อนเริ่มทำงาน
+  // ตั้งค่าพินเริ่มต้นและปิดไฟ/พินสถานะก่อนเริ่มทำงาน
   void begin();
   // คืนค่าระดับแสงล่าสุดที่แคชไว้ (ไม่เรียก analogRead ซ้ำ)
   int getCachedLightLevel() const;
@@ -26,7 +28,7 @@ public:
   // ตรวจสอบว่าเซ็นเซอร์ PIR ตรวจจับคนได้หรือไม่
   bool isPersonDetected();
 
-  // อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา และสถานะไฟในแต่ละรอบลูป
+  // อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา สถานะไฟ และพินสถานะในแต่ละรอบลูป
   void update();
 
   // Setter สำหรับเปลี่ยนค่าระหว่างทำงาน
@@ -44,6 +46,8 @@ public:
   void setLedpin(int ledpin);
   // เปลี่ยนพินอะนาล็อกที่ใช้อ่านค่าระดับแสง
   void setLightPin(uint8_t pinLight);
+  // เปลี่ยนพินแสดงสถานะเมื่อตรวจจับคนได้ (ใช้ NO_PIN เพื่อปิดการใช้งาน)
+  void setStatusPin(uint8_t pinStatus);
 
   // เปลี่ยนเวลาหน่วงก่อนเปิดไฟ (หน่วยมิลลิวินาที)
   void setDetectDelayMs(unsigned long delayMs);
@@ -55,7 +59,7 @@ public:
   // คืนค่าสถานะโหมด autoOpen ปัจจุบัน
   bool isAutoOpen() const;
 
-  // คืนค่าเกณฑ์ระดับแสงของโหมด autoOpen ปัจจุบัน
+  // คืนค่าเกณฑ์ระดับแสงของโหมด autoOpen ปัจุบัน
   int getAutoOpenThreshold() const;
 
   // คืนค่าระยะเวลาเปิดไฟค้างปัจจุบัน (หน่วยมิลลิวินาที)
@@ -66,6 +70,8 @@ public:
 
   // คืนค่าพินอะนาล็อกที่ใช้อ่านค่าระดับแสงปัจจุบัน
   uint8_t getLightPin() const;
+  // คืนค่าพินแสดงสถานะการตรวจจับปัจจุบัน
+  uint8_t getStatusPin() const;
   void setPIRpin(int p);
   int getPIRpin();
   // คืนค่าเวลาหน่วงก่อนเปิดไฟปัจจุบัน (หน่วยมิลลิวินาที)
@@ -75,6 +81,7 @@ private:
   uint8_t _pinPir = D5;                    // พินดิจิทัลของเซ็นเซอร์ตรวจจับการเคลื่อนไหว (PIR)
   uint8_t _pinLed = D6;                    // พินเอาต์พุตสำหรับสั่งเปิด/ปิดไฟหรือ LED
   uint8_t _pinLight = A0;                  // พินอะนาล็อกสำหรับอ่านค่าระดับแสง (ค่าเริ่มต้น A0)
+  uint8_t _pinStatus = D3;                 // พินเอาต์พุตแสดงสถานะเมื่อ PIR ตรวจจับคนได้ (ค่าเริ่มต้น D3)
   int _threshold = 200;                    // เกณฑ์ระดับแสงของโหมด PIR (ต่ำกว่าค่านี้ถือว่าแสงน้อย)
   int _autoOpenThreshold = 200;            // เกณฑ์ระดับแสงแยกเฉพาะของโหมด autoOpen
   unsigned long _holdMs = 5 * 60 * 1000;   // ระยะเวลาเปิดไฟค้างหลังตรวจพบคนล่าสุด (มิลลิวินาที)
@@ -85,5 +92,6 @@ private:
   unsigned long _lastDetectTime = 0;       // เวลา (ms) ล่าสุดที่ตรวจพบคนในที่แสงน้อย
   bool _detecting = false;                 // สถานะว่ากำลังนับเวลาหน่วงก่อนเปิดไฟอยู่หรือไม่
   bool _ledOn = false;                     // สถานะปัจจุบันของไฟว่าเปิดอยู่หรือไม่
+  bool _statusOn = false;                  // สถานะปัจจุบันของพินแจ้งเตือนการตรวจจับ
   unsigned long _lastLightRead = 0;
 };

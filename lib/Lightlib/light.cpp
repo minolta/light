@@ -3,7 +3,7 @@
 Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
              unsigned long holdMs, uint8_t pinLight,
              unsigned long detectDelayMs, bool autoOpen,
-             int autoOpenThreshold)
+             int autoOpenThreshold, uint8_t pinStatus)
 {
   _pinPir = pinPir;
   _pinLed = pinLed;
@@ -12,6 +12,7 @@ Light::Light(uint8_t pinPir, uint8_t pinLed, int lightThreshold,
   _pinLight = pinLight;
   _detectDelayMs = detectDelayMs;
   _autoOpen = autoOpen;
+  _pinStatus = pinStatus;
   // หากไม่ระบุ autoOpenThreshold (ค่าเป็น -1) ให้เริ่มต้นเท่ากับ lightThreshold แต่แยกตัวแปรอิสระหลังสร้าง
   _autoOpenThreshold = (autoOpenThreshold >= 0) ? autoOpenThreshold : lightThreshold;
 }
@@ -35,13 +36,44 @@ int Light::getPIRpin()
   return _pinPir;
 }
 
+void Light::setStatusPin(uint8_t pinStatus)
+{
+  if (_pinStatus != NO_PIN && _pinStatus != pinStatus)
+  {
+    digitalWrite(_pinStatus, LOW);
+  }
+  _pinStatus = pinStatus;
+  if (_pinStatus != NO_PIN)
+  {
+    pinMode(_pinStatus, OUTPUT);
+    digitalWrite(_pinStatus, _statusOn ? HIGH : LOW);
+  }
+  else
+  {
+    _statusOn = false;
+  }
+}
+
+uint8_t Light::getStatusPin() const
+{
+  return _pinStatus;
+}
+
 void Light::begin()
 {
   pinMode(_pinPir, INPUT);
   pinMode(_pinLed, OUTPUT);
   digitalWrite(_pinLed, LOW);
+
+  if (_pinStatus != NO_PIN)
+  {
+    pinMode(_pinStatus, OUTPUT);
+    digitalWrite(_pinStatus, LOW);
+  }
+
   _detecting = false;
   _ledOn = false;
+  _statusOn = false;
 }
 
 int Light::readLightLevel()
@@ -133,11 +165,21 @@ int Light::getCachedLightLevel() const
   return _cachedLightLv;
 }
 
-// อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา และสถานะไฟในแต่ละรอบของ loop()
+// อัปเดตสถานะเซ็นเซอร์ ตัวจับเวลา สถานะไฟ และพินสถานะในแต่ละรอบของ loop()
 void Light::update()
 {
   bool person = isPersonDetected(); // ตรวจจับการเคลื่อนไหว
   unsigned long now = millis();     // เวลาปัจจุบัน (ms)
+
+  // อัปเดตพินสถานะทันทีเมื่อตรวจจับคนได้ (ไม่รอเกณฑ์แสงหรือโหมดเปิดไฟหลัก)
+  if (_pinStatus != NO_PIN)
+  {
+    if (person != _statusOn)
+    {
+      digitalWrite(_pinStatus, person ? HIGH : LOW);
+      _statusOn = person;
+    }
+  }
 
   // อ่านค่าพินอะนาล็อกเฉพาะเมื่อครบระยะเว้น (ทุก 100 ms) เพื่อลดการเรียก analogRead ถี่เกินไป
   if (_lastLightRead == 0 || (now - _lastLightRead >= 100))
